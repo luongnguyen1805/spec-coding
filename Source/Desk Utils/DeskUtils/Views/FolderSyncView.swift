@@ -382,17 +382,6 @@ private final class FolderInputControl: NSView {
 }
 
 private final class FolderInputCell: NSTextFieldCell {
-    // A dedicated native editor keeps selection styling local to this input.
-    private lazy var inputEditor: NSTextView = {
-        let editor = NSTextView(frame: .zero)
-        editor.isFieldEditor = true
-        return editor
-    }()
-
-    override func fieldEditor(for controlView: NSView) -> NSTextView? {
-        inputEditor
-    }
-
     override func setUpFieldEditorAttributes(_ textObj: NSText) -> NSText {
         let editor = super.setUpFieldEditorAttributes(textObj)
         if let textView = editor as? NSTextView {

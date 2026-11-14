@@ -1,4 +1,4 @@
-# AI-SpecCoding
+# Spec Coding
 
 A practical approach to helping AI agents understand a repository, retain useful knowledge, and implement software according to human intent.
 
