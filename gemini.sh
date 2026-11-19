@@ -4,7 +4,7 @@ set -euo pipefail
 WORKDIR="$(pwd)"
 GROUP="agent-workspace"
 RESTRICT_USER="agent"
-COMMAND="gemini --skip-trust --yolo"
+COMMAND="gemini --sandbox --yolo"
 SETUP=false
 RECENT=false
 HOURS=""
@@ -137,6 +137,36 @@ if [[ "$SETUP" == true || "$RECENT" == true ]]; then
     exit 0
 fi
 
-sudo -H -u agent \
-    HOME=/Users/agent \
-    bash -lc "cd '$WORKDIR' && umask 007 && exec $COMMAND"
+PROMPT=""
+
+if [[ "${1:-}" == "-p" ]]; then
+    if [ ! -f "./Plan.md" ]; then
+        echo "No Plan.md"
+        exit 1
+    fi
+    PROMPT="Follow instructions in Plan.md and AGENTS.md."
+elif [[ $# -ne 0 ]]; then
+    echo "No Plan.md"
+    exit 1
+fi
+
+if [[ "$(id -un)" == "$RESTRICT_USER" ]]; then
+    cd "$WORKDIR"
+    umask 007
+    if [[ -n "$PROMPT" ]]; then
+        exec $COMMAND "$PROMPT"
+    else
+        exec $COMMAND
+    fi
+    exit 0
+fi
+
+if [[ -n "$PROMPT" ]]; then
+    sudo -H -u agent \
+        HOME=/Users/agent \
+        bash -lc "cd '$WORKDIR' && umask 007 && exec $COMMAND '$PROMPT'"
+else
+    sudo -H -u agent \
+        HOME=/Users/agent \
+        bash -lc "cd '$WORKDIR' && umask 007 && exec $COMMAND"
+fi

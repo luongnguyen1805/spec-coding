@@ -4,7 +4,7 @@ set -euo pipefail
 WORKDIR="$(pwd)"
 GROUP="agent-workspace"
 RESTRICT_USER="agent"
-COMMAND="claude --permission-mode auto --allowedTools 'Bash,Read,Edit'"
+COMMAND=(claude --permission-mode auto --allowedTools "Bash,Read,Edit")
 SETUP=false
 RECENT=false
 HOURS=""
@@ -137,7 +137,36 @@ if [[ "$SETUP" == true || "$RECENT" == true ]]; then
     exit 0
 fi
 
-# Run Claude as restricted user.
-exec sudo -H -u agent \
-    HOME=/Users/agent \
-    bash -lc "cd '$WORKDIR' && umask 007 && exec $COMMAND"
+PROMPT=""
+
+if [[ "${1:-}" == "-p" ]]; then
+    if [ ! -f "./Plan.md" ]; then
+        echo "No Plan.md"
+        exit 1
+    fi
+    PROMPT="Follow instructions in Plan.md and AGENTS.md."
+elif [[ $# -ne 0 ]]; then
+    echo "No Plan.md"
+    exit 1
+fi
+
+if [[ "$(id -un)" == "$RESTRICT_USER" ]]; then
+    cd "$WORKDIR"
+    umask 007
+    if [[ -n "$PROMPT" ]]; then
+        echo "$PROMPT" | exec "${COMMAND[@]}"
+    else
+        exec "${COMMAND[@]}"
+    fi
+    exit 0
+fi
+
+if [[ -n "$PROMPT" ]]; then
+    echo "$PROMPT" | sudo -H -u agent \
+        HOME=/Users/agent \
+        bash -lc "cd '$WORKDIR' && umask 007 && exec ${COMMAND[@]}"
+else
+    sudo -H -u agent \
+        HOME=/Users/agent \
+        bash -lc "cd '$WORKDIR' && umask 007 && exec ${COMMAND[@]}"
+fi

@@ -4,5 +4,5 @@
 
 Fix: add `.frame(maxWidth: .infinity, alignment: .leading)` to the `HStack` before `.padding(.leading:)` and `.background(...)`, matching the convention already established by `DriveRowView`/`BigFolderRowView`. This guarantees the background (and the `contentShape`/tap target) always spans the full available row width regardless of recursion depth.
 
-See also [List selection hit testing](/Users/Workspaces/AI-SpecCoding/Source/DeskUtils/Views/FolderManagerView/.memory/List-Selection-Hit-Testing.md) — same underlying principle (full-width frame required for reliable hit-testing/highlight), but that note covers `List(selection:)`-based rows in the first two panels; this tree uses manual `onTapGesture` + a selected-folder binding instead of `List` selection, so the missing frame here breaks the highlight's visible extent rather than its hit-testing.
+See also [List selection hit testing](<Source/Desk Utils/DeskUtils/Views/FolderManagerView/.memory/List-Selection-Hit-Testing.md>) — same underlying principle (full-width frame required for reliable hit-testing/highlight), but that note covers `List(selection:)`-based rows in the first two panels; this tree uses manual `onTapGesture` + a selected-folder binding instead of `List` selection, so the missing frame here breaks the highlight's visible extent rather than its hit-testing.
 

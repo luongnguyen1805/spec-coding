@@ -11,9 +11,7 @@
     <text x="550" y="80" font-size="16" fill="#64748b">Spec defines the goal · Clar guides each step</text>
 
     <g stroke="#94a3b8" stroke-width="3" fill="#f8fafc" stroke-linejoin="round">
-      <path d="M75 283 105 265H255L225 283Z"/>
-      <path d="M75 283H225V320H75Z"/>
-      <path d="M225 283 255 265V302L225 320Z"/>
+      <rect x="75" y="283" width="180" height="37" rx="4"/>
     </g>
     <text x="165" y="360" font-size="21" font-weight="700">Scratch</text>
 
