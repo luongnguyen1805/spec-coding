@@ -23,3 +23,5 @@
 - [DashboardView](<Source/Desk Utils/DeskUtils/Views/DashboardView/.navigation/Index.md>)
 - [FolderManagerView](<Source/Desk Utils/DeskUtils/Views/FolderManagerView/.navigation/Index.md>)
 - [SoftwareManagerView](<Source/Desk Utils/DeskUtils/Views/SoftwareManagerView/.navigation/Index.md>)
+
+- [Views memory](<Source/Desk Utils/DeskUtils/Views/.memory/Index.md>) — AppKit text-field editing lessons.

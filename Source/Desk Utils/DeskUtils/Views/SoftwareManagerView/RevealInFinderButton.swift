@@ -27,7 +27,7 @@ struct RevealInFinderButton: View {
             }
         }
         .disabled(isLocating || item.installPath == nil)
-        .buttonStyle(.borderless)
+        .buttonStyle(.appIcon)
         .accessibilityLabel("Reveal \(item.name) in Finder")
         .help(helpText)
         .alert("Cannot Locate Folder", isPresented: $showError) {

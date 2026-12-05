@@ -11,7 +11,7 @@ struct PanelTopBar: View {
             Button(action: onBack) {
                 Label("Dashboard", systemImage: "arrow.left")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appTransparent)
             .accessibilityIdentifier("navigation.dashboard")
 
             Spacer()
@@ -24,7 +24,7 @@ struct PanelTopBar: View {
                 Button(action: onRefresh) {
                     Label("Refresh", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appTransparent)
                 .help(refreshHelp)
             }
         }

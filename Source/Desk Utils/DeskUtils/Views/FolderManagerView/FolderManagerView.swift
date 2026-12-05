@@ -17,17 +17,7 @@ struct FolderManagerView: View {
                 .navigationTitle("")
                 .navigationSplitViewColumnWidth(min: 400, ideal: 400)
         }
-        .task {
-            await viewModel.handleAppear()
-        }
+        .onAppear { viewModel.handleAppear() }
         .onDisappear { viewModel.stopScan() }
-        .onChange(of: viewModel.selectedTopFolder) {
-            viewModel.selectedBigFolder = nil
-        }
-        .onChange(of: viewModel.bigFolders) {
-            if viewModel.selectedBigFolder == nil, let first = viewModel.bigFolders.first {
-                viewModel.selectedBigFolder = first
-            }
-        }
     }
 }

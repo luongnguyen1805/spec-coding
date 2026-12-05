@@ -1,9 +1,9 @@
 # FolderFirstPanelView.swift
 
 ## Responsibility
-Left sidebar drive-selection panel.
+Root selection in the left sidebar.
 
 ## Role
-Lists all discovered primary drives/volumes along with accumulated file counts and sizes. Updates the selected drive state in the view-model.
+Lists Mac and custom root folders with their scan summaries. The bottom plus button opens a folder picker. The view model starts scans when a root is selected or added.
 
 Source: [FolderFirstPanelView.swift](<Source/Desk Utils/DeskUtils/Views/FolderManagerView/FolderFirstPanelView.swift>)

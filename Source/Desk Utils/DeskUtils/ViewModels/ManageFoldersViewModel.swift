@@ -4,99 +4,75 @@ import Combine
 @MainActor
 class ManageFoldersViewModel: ObservableObject {
     private static let subFoldersMaxDepth = 3
+    private static let macRoot = FolderItem(name: "Mac", path: "/")
+    private static let customRootsKey = "FolderManager.customRootPaths"
 
-    @Published var foldersByDrive: [String: FolderItem] = [:]
-
-    @Published var isScanning: Bool = false
-
-    @Published var topFolders: [FolderItem] = []
-    @Published var selectedTopFolder: FolderItem? {
-        didSet { refreshBigFolders() }
-    }
-
-    @Published var bigFolders: [FolderItem] = []
+    @Published private(set) var isScanning = false
+    @Published private(set) var topFolders: [FolderItem]
+    @Published private(set) var selectedRootPath = "/"
+    @Published private(set) var bigFolders: [FolderItem] = []
     @Published var selectedBigFolder: FolderItem? {
         didSet { refreshSubFolders() }
     }
+    @Published private(set) var subFolders: [FolderItem] = []
 
-    @Published var subFolders: [FolderItem] = []
-
-    private func refreshSelections() {
-        topFolders = sortedShallowClones(of: foldersByDrive.values)
-        selectedTopFolder = topFolders.first { $0.id == selectedTopFolder?.id }
+    var selectedTopFolder: FolderItem? {
+        topFolders.first { $0.path == selectedRootPath }
     }
 
-    private func refreshBigFolders() {
-        guard let selectedTopFolder, let source = foldersByDrive[selectedTopFolder.path] else {
-            bigFolders = []
-            selectedBigFolder = nil
-            return
-        }
-
-        bigFolders = sortedShallowClones(of: source.childs.values)
-        selectedBigFolder = bigFolders.first { $0.id == selectedBigFolder?.id }
-    }
-
-    private func refreshSubFolders() {
-        guard let selectedTopFolder,
-              let selectedBigFolder,
-              let topSource = foldersByDrive[selectedTopFolder.path],
-              let source = topSource.childs[selectedBigFolder.name] else {
-            
-            DispatchQueue.main.async {
-                self.subFolders = []
-            }
-            
-            return
-        }
-
-        DispatchQueue.main.async {
-            self.subFolders = source.childs.values
-                .map { $0.cloned(maxDepth: Self.subFoldersMaxDepth) }
-                .sorted { $0.sizeBytes > $1.sizeBytes }
-        }
-    }
-
-    private func sortedShallowClones<S: Sequence>(of items: S) -> [FolderItem] where S.Element == FolderItem {
-        items
-            .map { $0.cloned(maxDepth: 0) }
-            .sorted { $0.sizeBytes > $1.sizeBytes }
-    }
-
+    private var snapshots: [String: FolderItem] = [:]
     private let folderManager = FolderManager()
-    private var consumeTask: Task<Void, Never>?
-    
-    func handleAppear() async {
-        
-        let (loadedFolders,isInProgress) = await folderManager.fetchLoadedFoldersAndInProgressStatus()
-        
-        if loadedFolders.isEmpty || isInProgress {
-            startScan()
-        } else {
-            self.foldersByDrive = loadedFolders
-            self.refreshSelections()
+    private var scanRequest = 0
+
+    init() {
+        let paths = UserDefaults.standard.stringArray(forKey: Self.customRootsKey) ?? []
+        topFolders = [Self.macRoot] + paths.map { path in
+            FolderItem(name: URL(fileURLWithPath: path).lastPathComponent, path: path)
         }
-        
     }
 
-    func startScan() {
+    func addRoot(_ url: URL) {
+        let folder = url.resolvingSymlinksInPath().standardizedFileURL
+        let path = folder.path
+        if !topFolders.contains(where: { $0.path == path }) {
+            topFolders.append(FolderItem(name: folder.lastPathComponent, path: path))
+            UserDefaults.standard.set(topFolders.dropFirst().map(\.path), forKey: Self.customRootsKey)
+        }
+        selectRoot(path)
+    }
+
+    func selectRoot(_ path: String) {
+        guard path != selectedRootPath || !isScanning else { return }
+        if selectedRootPath != path {
+            selectedRootPath = path
+            selectedBigFolder = nil
+            refreshBigFolders()
+        }
+        startScan(useCompletedSnapshot: true)
+    }
+
+    func handleAppear() {
+        startScan(useCompletedSnapshot: true)
+    }
+
+    func startScan(useCompletedSnapshot: Bool = false) {
+        guard let root = selectedTopFolder else { return }
+        scanRequest += 1
+        let request = scanRequest
         isScanning = true
-        consumeTask = Task {
+        Task {
             await folderManager.startScanning(
-                onReport: { [weak self] partial in
+                root: root,
+                request: request,
+                useCompletedSnapshot: useCompletedSnapshot,
+                onReport: { [weak self] snapshot in
                     Task { @MainActor [weak self] in
-                        guard let self else { return }
-                        self.foldersByDrive = partial
-                        self.refreshSelections()
+                        self?.apply(snapshot, request: request, isComplete: false)
                     }
                 },
-                onComplete: { [weak self] final in
+                onComplete: { [weak self] snapshot in
                     Task { @MainActor [weak self] in
-                        guard let self else { return }
-                        self.foldersByDrive = final
-                        self.refreshSelections()
-                        self.isScanning = false
-                        self.consumeTask = nil
+                        self?.apply(snapshot, request: request, isComplete: true)
                     }
                 }
             )
@@ -104,11 +80,43 @@ class ManageFoldersViewModel: ObservableObject {
     }
 
     func stopScan() {
-        consumeTask?.cancel()
-        consumeTask = nil
+        scanRequest += 1
+        let request = scanRequest
         isScanning = false
         Task {
-            await folderManager.stopScanning()
+            await folderManager.stopScanning(request: request)
         }
+    }
+
+    private func apply(_ snapshot: FolderItem, request: Int, isComplete: Bool) {
+        guard request == scanRequest, isScanning,
+              let index = topFolders.firstIndex(where: { $0.path == snapshot.path }) else { return }
+        snapshots[snapshot.path] = snapshot
+        topFolders[index] = snapshot.cloned(maxDepth: 0)
+        refreshBigFolders()
+        if isComplete {
+            isScanning = false
+        }
+    }
+
+    private func refreshBigFolders() {
+        guard let source = snapshots[selectedRootPath] else {
+            bigFolders = []
+            selectedBigFolder = nil
+            return
+        }
+
+        bigFolders = source.sortedChilds.map { $0.cloned(maxDepth: 0) }
+        selectedBigFolder = bigFolders.first { $0.id == selectedBigFolder?.id } ?? bigFolders.first
+    }
+
+    private func refreshSubFolders() {
+        guard let selectedBigFolder,
+              let source = snapshots[selectedRootPath]?.childs[selectedBigFolder.name] else {
+            subFolders = []
+            return
+        }
+
+        subFolders = source.sortedChilds.map { $0.cloned(maxDepth: Self.subFoldersMaxDepth) }
     }
 }

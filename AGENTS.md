@@ -57,7 +57,7 @@ The first matching file is the folder's entry file and has higher priority than 
   - Use absolute paths only when explicitly required by an external tool, operating-system interface, or execution context.
   - Generated scripts and code must follow the absolute-path requirements defined in **Destructive**.
   - Do not convert workspace-relative references into absolute paths merely for convenience.
-  
+
 # Immediate Specification
 
 - When creating, modifying, or maintaining content within a folder, **MUST check whether that folder contains a valid `Specs.md` file**.

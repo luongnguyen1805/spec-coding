@@ -16,7 +16,7 @@ struct FolderSyncView: View {
                 Button(action: onBack) {
                     Label("Dashboard", systemImage: "chevron.left")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.appTransparent)
                 Text("Folder Sync")
                     .font(.defaultFontBold)
                 Spacer()
@@ -27,7 +27,7 @@ struct FolderSyncView: View {
                     } label: {
                         Image(systemName: "pencil")
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.appIcon)
                     .disabled(viewModel.isBusy)
                     .help("Rename sync profile")
                     .accessibilityLabel("Rename sync profile")
@@ -44,9 +44,11 @@ struct FolderSyncView: View {
                     }
                 } label: {
                     Text(verbatim: viewModel.selectedProfile ?? "None")
+                        .foregroundStyle(Color.appBlue)
                         .frame(minWidth: 200, alignment: .leading)
                 }
-                .font(.system(size: 15))
+                .menuStyle(.borderlessButton)
+                .font(.defaultFont)
                 .fixedSize(horizontal: true, vertical: false)
                 .disabled(viewModel.isBusy)
                 .accessibilityLabel("Sync profile")
@@ -58,7 +60,7 @@ struct FolderSyncView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.appIcon)
                 .disabled(viewModel.isBusy)
                 .help("Add sync profile")
                 .accessibilityLabel("Add sync profile")
@@ -78,7 +80,7 @@ struct FolderSyncView: View {
             }
             .accessibilityLabel("Ignore relative paths")
             .accessibilityIdentifier("folderSync.ignorePatterns")
-            .help("Semicolon-separated, case-sensitive relative paths. * matches within a path component. Folder actions still affect the whole folder.")
+            .help("Semicolon-separated, case-sensitive relative paths. * matches within a path component. >yyyy-MM-dd / <yyyy-MM-dd ignore files modified after / before that day. Folder actions still affect the whole folder.")
             .disabled(viewModel.isBusy)
             .padding(.horizontal, 16)
             .padding(.bottom, 8)
@@ -91,11 +93,10 @@ struct FolderSyncView: View {
                     } else {
                         Button(action: viewModel.refresh) {
                             Image(systemName: "arrow.clockwise")
-                                .font(.system(size: 24))
                                 .frame(width: 50, height: 50)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.appIcon)
                         .help("Compare folders")
                         .accessibilityLabel("Compare folders")
                         .accessibilityIdentifier("folderSync.refresh")
@@ -246,13 +247,11 @@ struct FolderSyncView: View {
                         viewModel.toggleExpansion(item)
                     } label: {
                         Image(systemName: viewModel.expandedPaths.contains(item.id) ? "chevron.down" : "chevron.right")
-                            .foregroundStyle(.secondary)
-                            .frame(width: 14)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appIcon)
                     .accessibilityLabel("Expand or collapse \(item.name)")
                 } else {
-                    Color.clear.frame(width: 14, height: 1)
+                    Color.clear.frame(width: AppButtonStyle.minimumIconSize, height: 1)
                 }
                 Image(systemName: entry.kind == .folder ? "folder.fill" : entry.kind == .symbolicLink ? "link" : "doc.fill")
                     .foregroundStyle(entry.kind == .folder ? Color.yellow : Color.secondary)
@@ -269,7 +268,7 @@ struct FolderSyncView: View {
             Button { viewModel.synchronize(item, from: side) } label: {
                 Image(systemName: side == .left ? "arrow.right.circle" : "arrow.left.circle")
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.appIcon)
             .disabled(!viewModel.canSynchronize)
             .help(entry == nil ? "Delete opposite \(item.name)" : "Use this \(item.name) as the source")
             .accessibilityLabel(entry == nil ? "Delete opposite \(item.name)" : "Use \(side == .left ? "left" : "right") \(item.name) as source")
@@ -288,7 +287,7 @@ struct FolderSyncView: View {
 
 @MainActor
 private struct FolderInputTextField: NSViewRepresentable {
-    private static let font = NSFont.systemFont(ofSize: 15)
+    private static let font = NSFont.systemFont(ofSize: Font.defaultPointSize)
     static let lineHeight = NSLayoutManager().defaultLineHeight(for: font)
 
     let placeholder: String
@@ -327,9 +326,33 @@ private struct FolderInputTextField: NSViewRepresentable {
     }
 
     private func update(_ field: NSTextField) {
-        if field.stringValue != text { field.stringValue = text }
+        // Disabling a field mid-edit leaves its field editor showing a caret but
+        // refusing input after re-enabling. End the session before disabling.
+        if !isEnabled, field.currentEditor() != nil { endEditing(field) }
+        if field.stringValue != text {
+            if let editor = field.currentEditor() as? NSTextView {
+                // Setting stringValue while editing aborts the session and strands
+                // the detached field editor as first responder. Update it in place.
+                editor.string = text
+                editor.setSelectedRange(NSRange(location: (text as NSString).length, length: 0))
+            } else {
+                field.stringValue = text
+            }
+        }
         field.placeholderString = placeholder
-        field.isEnabled = isEnabled
+        if field.isEnabled != isEnabled { field.isEnabled = isEnabled }
+    }
+
+    private func endEditing(_ field: NSTextField) {
+        guard let editor = field.currentEditor() else { return }
+        if let window = field.window, window.firstResponder === editor,
+           window.makeFirstResponder(nil) {
+            return
+        }
+        field.abortEditing()
+        if let window = field.window, window.firstResponder === editor {
+            window.makeFirstResponder(nil)
+        }
     }
 
     final class Coordinator: NSObject, NSTextFieldDelegate {

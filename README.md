@@ -69,4 +69,4 @@ Open `Source/Coding Models/index.html` in a browser to view the HTML version.
 
 A SwiftUI macOS application illustrating the same workflow. Its specification defines a **Software Manager** for inspecting installed applications and packages, and a **Folder Manager** for inspecting disk usage. Installation, uninstallation, and deletion are outside its specified scope.
 
-Start with the [application specification](<Source/Specs/Desk Utils.md>) and [UI specification](Source/Specs/UI.md), then explore the [implementation](<Source/Desk Utils>). To work with the app, open [DeskUtils.xcodeproj](<Source/Desk Utils/DeskUtils.xcodeproj>) in Xcode on macOS. The project targets macOS 14.0 or later.
+Start with the [specification index](Source/Specs/Specs.md), then explore the [implementation](<Source/Desk Utils>). To work with the app, open [DeskUtils.xcodeproj](<Source/Desk Utils/DeskUtils.xcodeproj>) in Xcode on macOS. The project targets macOS 14.0 or later.

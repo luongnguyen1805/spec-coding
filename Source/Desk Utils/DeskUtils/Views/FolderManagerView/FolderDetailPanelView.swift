@@ -86,7 +86,6 @@ private struct FolderTreeRow: View {
     // is drawn manually below (in `disclosureControl`) instead of relying on
     // `DisclosureGroup`'s built-in layout.
     private static let indentationPerDepth: CGFloat = 18
-    private static let disclosureColumnWidth: CGFloat = 14
 
     let folder: FolderItem
     let depth: Int
@@ -140,7 +139,7 @@ private struct FolderTreeRow: View {
                 Image(systemName: "arrow.right.circle")
                     .font(.defaultFont)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.appIcon)
             .help("Reveal in Finder")
             .accessibilityLabel("Reveal \(folder.name) in Finder")
         }
@@ -163,15 +162,12 @@ private struct FolderTreeRow: View {
     private var disclosureControl: some View {
         if sortedChildren.isEmpty {
             Color.clear
-                .frame(width: Self.disclosureColumnWidth, height: 1)
+                .frame(width: AppButtonStyle.minimumIconSize, height: 1)
         } else {
             Button(action: toggleExpanded) {
                 Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                    .font(.defaultFontBold)
-                    .foregroundStyle(.secondary)
-                    .frame(width: Self.disclosureColumnWidth, alignment: .center)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appIcon)
         }
     }
 

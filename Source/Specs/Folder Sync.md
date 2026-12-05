@@ -1,5 +1,8 @@
+# Folder Sync
 
-# Main
+[Shared GUI conventions](GUI.md)
+
+## Overview
 
 - List differences between two folders.
     - Left and right folder roots
@@ -12,7 +15,9 @@
     - One-sided items copy to the missing side
     - Selecting the empty side deletes the counterpart file or folder
 
-# Folder Input
+## GUI
+
+### Folder Input
 
 - Left and right roots use typed paths
     - Double-click selects text; no folder picker
@@ -28,7 +33,7 @@
     - Native macOS editing behavior
     - Placeholder text: "Left Folder", "Right Folder"
 
-# Sync Profiles
+### Sync Profiles
 
 - Profile content: left folder, right folder, and custom ignore patterns
 
@@ -76,7 +81,7 @@ Ignores=
     - Set `lastProfile` to nil in app preferences
     - Populate the folder and filter fields from app preferences
 
-# Comparison
+### Comparison Controls
 
 - Refresh button applies the current folder paths and filter patterns
     - Editing fields preserves displayed differences, errors, selection, and expansion
@@ -84,36 +89,10 @@ Ignores=
     - Disable synchronization while inputs differ from the displayed comparison
     - Empty-result status describes the last applied comparison until Refresh
 
-- Match entries by root-relative path
-    - Exact filename and file type match
-    - File/folder type mismatches are differences
-- Compare file size in bytes first
-    - Differs → changed
-    - Matches → compare contents in 1024-byte blocks, stop at first differing block
-- Modification date is not compared
-- Include hidden files and package contents, except ignored entries
-- Default comparison ignore list
-    - Exact entry names: `.DS_Store`, `.git`, `.gitignore`, `node-modules`, `.swift-module-cache`, `.build`, `xcshareddata`, `xcuserdata`
-    - Apply on both sides at every folder depth
-    - Skip ignored folders and their descendants
-- Do not follow symbolic links
-- A folder is changed when its descendants differ
-- Detect differences without a content diff explorer
+### Layout and Actions
 
-# Replacement
-
-- Apply immediately when the user selects an item's action
-- Replace the whole destination folder when a folder is selected
-- Selecting an empty row deletes the counterpart file or entire folder
-- Replace without overwrite confirmation or recovery flow
-- Preserve timestamps, permissions, and extended attributes
-- Process replacements and deletions one at a time
-    - Show loading while an operation is in progress
-- Report unreadable entries and failed replacements or deletions
-- Refresh affected differences after successful replacement or deletion
-    - Resolved difference rows disappear
-
-# UI 
+- Use transparent buttons for refresh, profile management, tree disclosure, and per-item sync actions.
+- Keep the native profile menu and use the default font for its displayed value.
 
 - Refresh button: refresh icon with a transparent background
     - Size: 50 × 50
@@ -129,7 +108,7 @@ Ignores=
  (tree-of-files-folders)        |        (tree-of-files-folders)
 ```
 
-- Trees follow Folder Manager detail-panel style
+- Trees follow the [Folder Manager](<Folder Manager.md>) detail-panel style
     - Folder and file icons
     - Expand / collapse folders
     - Indentation by depth
@@ -161,21 +140,66 @@ Ignores=
     - Trim surrounding whitespace; ignore empty patterns
     - Save the filter text on edit, according to `lastProfile`; default to empty when no saved preference exists
     - Restore on utility launch according to `lastProfile`
-    - Pattern syntax
-        - Case-sensitive; match the entire root-relative path
-        - Component matches the exact entry name, for example `vscode` → `./vscode`, `child/vscode` → `./child/vscode`
-        - No trailing `/` → match files and folders
-        - Trailing `/` → match folders only, for example `claude/` → `./claude/`, `child/claude/` → `./child/claude/`
-        - `*` matches zero or more characters within one component, for example `*/vscode`, `automation/*.obj`
-        - `**` component matches zero or more components, for example `**/vscode` → `./vscode`, `./child/vscode`, `./child/child2/vscode`
-    - Apply on both sides alongside the default ignore list
-    - Matching folders exclude their descendants
-    - Folder-only pattern ignores the entry on both sides when either side is a folder
     - Edits remain pending until the user clicks Refresh
     - Disabled while comparing or synchronizing
-    - Filters affect comparison only; folder actions still replace or delete the whole folder
 
-# Deferred
+## Non-GUI
+
+### Comparison
+
+- Match entries by root-relative path
+    - Exact filename and file type match
+    - File/folder type mismatches are differences
+- Compare file size in bytes first
+    - Differs → changed
+    - Matches → compare contents in 1024-byte blocks, stop at first differing block
+- Modification date is not compared; it is used only by filter-field date expressions
+- Include hidden files and package contents, except ignored entries
+- Default comparison ignore list
+    - Exact entry names: `.DS_Store`, `.git`, `.gitignore`, `node-modules`, `.swift-module-cache`, `.build`, `xcshareddata`, `xcuserdata`
+    - Apply on both sides at every folder depth
+    - Skip ignored folders and their descendants
+- Do not follow symbolic links
+- A folder is changed when its descendants differ
+- Detect differences without a content diff explorer
+
+### Ignore Patterns
+
+- Pattern syntax
+    - Case-sensitive; match the entire root-relative path
+    - Component matches the exact entry name, for example `vscode` → `./vscode`, `child/vscode` → `./child/vscode`
+    - No trailing `/` → match files and folders
+    - Trailing `/` → match folders only, for example `claude/` → `./claude/`, `child/claude/` → `./child/claude/`
+    - `*` matches zero or more characters within one component, for example `*/vscode`, `automation/*.obj`
+    - `**` component matches zero or more components, for example `**/vscode` → `./vscode`, `./child/vscode`, `./child/child2/vscode`
+- Modified-date expression syntax
+    - `>{date}` → ignore files modified after `{date}`, for example `>2026-07-11` ignores files modified on or after 2026-07-12
+    - `<{date}` → ignore files modified before `{date}`, for example `<2026-07-11` ignores files modified on or before 2026-07-10
+    - `{date}` format: `yyyy-MM-dd`, a valid calendar day in the local time zone; files modified on `{date}` itself are kept
+    - Combine with path patterns, for example `cache; >2026-07-11`
+    - Expressions starting with `>` or `<` without a valid date have no effect
+    - Use each entry's own modification date; do not follow symbolic links
+    - Apply to files and symbolic links only; folders are never date-ignored, while their descendants are evaluated individually
+    - Ignore the entry on both sides when either side matches; skip date matching when either side is a folder
+- Apply on both sides alongside the default ignore list
+- Matching folders exclude their descendants
+- Folder-only pattern ignores the entry on both sides when either side is a folder
+- Filters affect comparison only; folder actions still replace or delete the whole folder.
+
+### Replacement
+
+- Apply immediately when the user selects an item's action
+- Replace the whole destination folder when a folder is selected
+- Selecting an empty row deletes the counterpart file or entire folder
+- Replace without overwrite confirmation or recovery flow
+- Preserve timestamps, permissions, and extended attributes
+- Process replacements and deletions one at a time
+    - Show loading while an operation is in progress
+- Report unreadable entries and failed replacements or deletions
+- Refresh affected differences after successful replacement or deletion
+    - Resolved difference rows disappear
+
+## Deferred
 
 - Identical or overlapping root validation
 - Separate destination-only descendant policy

@@ -2,45 +2,30 @@ import SwiftUI
 
 struct DashboardCard: View {
     let title: String
-    let subtitle: String
     let icon: String
     let color: Color
     let action: () -> Void
 
+    private let tileHeight: CGFloat = 64
+
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 12) {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(color.gradient)
-                    .frame(width: 48, height: 48)
-                    .overlay {
-                        Image(systemName: icon)
-                            .font(.defaultFont)
-                            .foregroundStyle(.white)
-                    }
+            HStack(spacing: 16) {
+                Image(systemName: icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: tileHeight)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .foregroundStyle(color)
+                    .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.defaultFontBold)
-                        .foregroundStyle(.primary)
-                    if !subtitle.isEmpty {
-                        Text(subtitle)
-                            .font(.defaultFont)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                    }
-                }
+                Text(title)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(3, reservesSpace: true)
             }
-            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(Color.gray, lineWidth: 1)
-            )
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
+        .buttonStyle(.appTransparent)
     }
 }

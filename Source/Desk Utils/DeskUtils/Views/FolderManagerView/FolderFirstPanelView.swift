@@ -1,9 +1,11 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension FolderManagerView {
     struct FirstPanelView: View {
         @ObservedObject var viewModel: ManageFoldersViewModel
         let onBack: () -> Void
+        @State private var isChoosingFolder = false
 
         var body: some View {
             VStack(spacing: 0) {
@@ -15,15 +17,15 @@ extension FolderManagerView {
                 )
                 Divider().padding(.vertical, 8)
                 List {
-                    Section("Drives") {
+                    Section("Root") {
                         ForEach(viewModel.topFolders, id: \.sizeRefreshID) { folder in
-                            DriveRowView(folder: folder)
+                            RootRowView(folder: folder)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
-                                    viewModel.selectedTopFolder = folder
+                                    viewModel.selectRoot(folder.path)
                                 }
                                 .listRowBackground(
-                                    viewModel.selectedTopFolder?.id == folder.id
+                                    viewModel.selectedRootPath == folder.path
                                         ? Color.gray.opacity(0.15)
                                         : Color.clear
                                 )
@@ -32,15 +34,21 @@ extension FolderManagerView {
                 }
                 .listStyle(.sidebar)
                 .accessibilityIdentifier("folders.drives")
-                .onAppear {
-                    if viewModel.selectedTopFolder == nil {
-                        viewModel.selectedTopFolder = viewModel.topFolders.first
-                    }
+                Divider()
+                Button {
+                    isChoosingFolder = true
+                } label: {
+                    Image(systemName: "plus")
                 }
-                .onChange(of: viewModel.topFolders) {
-                    if viewModel.selectedTopFolder == nil {
-                        viewModel.selectedTopFolder = viewModel.topFolders.first
-                    }
+                .buttonStyle(.appIcon)
+                .help("Add Root Folder")
+                .accessibilityLabel("Add Root Folder")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(8)
+            }
+            .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
+                if case .success(let url) = result {
+                    viewModel.addRoot(url)
                 }
             }
             .navigationTitle("Folder Manager")
@@ -48,12 +56,12 @@ extension FolderManagerView {
     }
 }
 
-private struct DriveRowView: View {
+private struct RootRowView: View {
     let folder: FolderItem
 
     var body: some View {
         HStack {
-            Image(systemName: "internaldrive")
+            Image(systemName: folder.path == "/" ? "internaldrive" : "folder")
                 .foregroundStyle(.secondary)
             Text(folder.name)
                 .foregroundStyle(.primary)

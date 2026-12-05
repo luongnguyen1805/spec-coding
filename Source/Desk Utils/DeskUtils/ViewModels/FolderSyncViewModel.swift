@@ -1,6 +1,13 @@
 import Foundation
 import Combine
 
+struct FolderSyncRow: Identifiable {
+    let item: FolderSyncItem
+    let depth: Int
+
+    var id: String { item.id }
+}
+
 @MainActor
 final class FolderSyncViewModel: ObservableObject {
     @Published var leftPath: String {

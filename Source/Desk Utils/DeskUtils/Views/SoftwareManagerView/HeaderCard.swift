@@ -21,7 +21,9 @@ struct HeaderCard: View {
                     .textSelection(.enabled)
 
                 HStack(spacing: 8) {
-                    SourceBadge(source: item.source)
+                    if item.source != .userApp {
+                        SourceBadge(source: item.source)
+                    }
                     if let version = item.version {
                         Text("v\(version)")
                             .font(.defaultFont)

@@ -8,7 +8,7 @@ extension FolderManagerView {
         var body: some View {
             Group {
                 if viewModel.selectedTopFolder == nil {
-                    ContentUnavailableView("Select a Drive", systemImage: "internaldrive")
+                    ContentUnavailableView("Select a Root", systemImage: "folder")
                 } else if viewModel.bigFolders.isEmpty && !viewModel.isScanning {
                     ContentUnavailableView("No Folders", systemImage: "folder")
                 } else {
@@ -72,7 +72,7 @@ private struct BigFolderRowView: View {
                 Image(systemName: "arrow.right.circle")
                     .font(.defaultFont)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.appIcon)
             .help("Reveal in Finder")
             .accessibilityLabel("Reveal \(folder.name) in Finder")
         }

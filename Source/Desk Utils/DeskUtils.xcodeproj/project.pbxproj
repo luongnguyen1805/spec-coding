@@ -37,6 +37,9 @@
 		F51000000000000000000003 /* FolderSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52000000000000000000003 /* FolderSyncManager.swift */; };
 		F51000000000000000000004 /* FolderSyncViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52000000000000000000004 /* FolderSyncViewModel.swift */; };
 		F51000000000000000000005 /* FolderSyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52000000000000000000005 /* FolderSyncView.swift */; };
+		F51000000000000000000006 /* FolderFillManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52000000000000000000006 /* FolderFillManager.swift */; };
+		F51000000000000000000007 /* FolderFillViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52000000000000000000007 /* FolderFillViewModel.swift */; };
+		F51000000000000000000008 /* FolderFillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52000000000000000000008 /* FolderFillView.swift */; };
 		FB1001000000000000000001 /* DeskUtilsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1001000000000000000001 /* DeskUtilsApp.swift */; };
 		FB1002000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1002000000000000000002 /* ContentView.swift */; };
 		FB1003000000000000000003 /* SoftwareItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1003000000000000000003 /* SoftwareItem.swift */; };
@@ -99,6 +102,9 @@
 		F52000000000000000000003 /* FolderSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSyncManager.swift; sourceTree = "<group>"; };
 		F52000000000000000000004 /* FolderSyncViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSyncViewModel.swift; sourceTree = "<group>"; };
 		F52000000000000000000005 /* FolderSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSyncView.swift; sourceTree = "<group>"; };
+		F52000000000000000000006 /* FolderFillManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderFillManager.swift; sourceTree = "<group>"; };
+		F52000000000000000000007 /* FolderFillViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderFillViewModel.swift; sourceTree = "<group>"; };
+		F52000000000000000000008 /* FolderFillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderFillView.swift; sourceTree = "<group>"; };
 		FA1001000000000000000001 /* DeskUtilsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskUtilsApp.swift; sourceTree = "<group>"; };
 		FA1002000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		FA1003000000000000000003 /* SoftwareItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoftwareItem.swift; sourceTree = "<group>"; };
@@ -200,8 +206,7 @@
 			children = (
 				FA1002000000000000000002 /* ContentView.swift */,
 				FA1001000000000000000001 /* DeskUtilsApp.swift */,
-				FC1008000000000000000008 /* Keys */,
-				FC1009000000000000000009 /* Actors */,
+				FC1008000000000000000008 /* Console */,
 				FC1003000000000000000003 /* Models */,
 				FC1004000000000000000004 /* ViewModels */,
 				FC1006000000000000000006 /* Views */,
@@ -215,10 +220,7 @@
 		FC1003000000000000000003 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				F52000000000000000000001 /* FolderSyncItem.swift */,
-				FA1003000000000000000003 /* SoftwareItem.swift */,
 				FA1004000000000000000004 /* SoftwareSource+UI.swift */,
-				FA1016000000000000000016 /* FolderItem.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -227,6 +229,7 @@
 			isa = PBXGroup;
 			children = (
 				F52000000000000000000004 /* FolderSyncViewModel.swift */,
+				F52000000000000000000007 /* FolderFillViewModel.swift */,
 				FA1005000000000000000005 /* SoftwareViewModel.swift */,
 				FA1019000000000000000019 /* ManageFoldersViewModel.swift */,
 			);
@@ -237,6 +240,7 @@
 			isa = PBXGroup;
 			children = (
 				F52000000000000000000005 /* FolderSyncView.swift */,
+				F52000000000000000000008 /* FolderFillView.swift */,
 				8407CACD2FF4C05600FCC895 /* CardContainer.swift */,
 				FA101B00000000000000001B /* PanelTopBar.swift */,
 				8407CACE2FF4C05600FCC895 /* DetailRow.swift */,
@@ -257,7 +261,7 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		FC1008000000000000000008 /* Keys */ = {
+		FC1008000000000000000008 /* Console */ = {
 			isa = PBXGroup;
 			children = (
 				F52000000000000000000002 /* FolderSyncTracker.swift */,
@@ -271,19 +275,16 @@
 				FA101C00000000000000001C /* PackageTracker.swift */,
 				FA1017000000000000000017 /* FolderTracker.swift */,
 				FA101D00000000000000001D /* FolderScan.swift */,
-			);
-			path = Keys;
-			sourceTree = "<group>";
-		};
-		FC1009000000000000000009 /* Actors */ = {
-			isa = PBXGroup;
-			children = (
 				F52000000000000000000003 /* FolderSyncManager.swift */,
+				F52000000000000000000006 /* FolderFillManager.swift */,
 				FA1014000000000000000014 /* AppManager.swift */,
 				FA1015000000000000000015 /* PackageManager.swift */,
 				FA1018000000000000000018 /* FolderManager.swift */,
+				F52000000000000000000001 /* FolderSyncItem.swift */,
+				FA1003000000000000000003 /* SoftwareItem.swift */,
+				FA1016000000000000000016 /* FolderItem.swift */,
 			);
-			path = Actors;
+			path = Console;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -398,6 +399,9 @@
 				F51000000000000000000003 /* FolderSyncManager.swift in Sources */,
 				F51000000000000000000004 /* FolderSyncViewModel.swift in Sources */,
 				F51000000000000000000005 /* FolderSyncView.swift in Sources */,
+				F51000000000000000000006 /* FolderFillManager.swift in Sources */,
+				F51000000000000000000007 /* FolderFillViewModel.swift in Sources */,
+				F51000000000000000000008 /* FolderFillView.swift in Sources */,
 				FB1001000000000000000001 /* DeskUtilsApp.swift in Sources */,
 				8407CAB32FF4C02F00FCC895 /* DashboardView.swift in Sources */,
 				8407CAB42FF4C02F00FCC895 /* DashboardCard.swift in Sources */,
@@ -624,7 +628,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 8;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -636,7 +640,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nguyen.DeskUtils;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
@@ -657,7 +661,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 8;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -669,7 +673,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nguyen.DeskUtils;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
