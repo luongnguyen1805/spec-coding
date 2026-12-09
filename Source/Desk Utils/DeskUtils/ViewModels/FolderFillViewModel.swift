@@ -53,6 +53,21 @@ final class FolderFillViewModel: ObservableObject {
         }
     }
 
+    func remove(id: FolderFill.ID) async -> Bool {
+        guard !isBusy else { return false }
+        isBusy = true
+        defer { isBusy = false }
+        clearFeedback()
+        do {
+            fills = try await manager.remove(id: id)
+            await refreshWatchStatus()
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+    }
+
     func fill(id: FolderFill.ID) async {
         guard !isBusy, !foldersRequiringSync.contains(id),
               let entry = fills.first(where: { $0.id == id }) else { return }

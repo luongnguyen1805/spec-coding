@@ -76,13 +76,7 @@ final class FolderSyncViewModel: ObservableObject {
     func selectProfile(_ name: String?) async {
         guard !isBusy else { return }
         guard let name else {
-            selectedProfile = nil
-            preferences.removeObject(forKey: PreferenceKey.lastProfile)
-            apply(FolderSyncProfile(
-                leftPath: preferences.string(forKey: PreferenceKey.leftPath) ?? "",
-                rightPath: preferences.string(forKey: PreferenceKey.rightPath) ?? "",
-                ignorePatterns: preferences.string(forKey: PreferenceKey.ignorePatterns) ?? ""
-            ))
+            selectNoProfile()
             return
         }
         isBusy = true
@@ -132,6 +126,31 @@ final class FolderSyncViewModel: ObservableObject {
         profileNames.sort { $0.localizedStandardCompare($1) == .orderedAscending }
         selectedProfile = newName
         preferences.set(newName, forKey: PreferenceKey.lastProfile)
+    }
+
+    func deleteSelectedProfile(named name: String) async {
+        guard !isBusy, selectedProfile == name else { return }
+        isBusy = true
+        defer { isBusy = false }
+        await profileSaveTask?.value
+        do {
+            try await manager.deleteProfile(named: name)
+        } catch {
+            profileError = "Could not delete profile \(name): \(error.localizedDescription)"
+            return
+        }
+        profileNames.removeAll { $0 == name }
+        selectNoProfile()
+    }
+
+    private func selectNoProfile() {
+        selectedProfile = nil
+        preferences.removeObject(forKey: PreferenceKey.lastProfile)
+        apply(FolderSyncProfile(
+            leftPath: preferences.string(forKey: PreferenceKey.leftPath) ?? "",
+            rightPath: preferences.string(forKey: PreferenceKey.rightPath) ?? "",
+            ignorePatterns: preferences.string(forKey: PreferenceKey.ignorePatterns) ?? ""
+        ))
     }
 
     private func apply(_ profile: FolderSyncProfile) {

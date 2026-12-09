@@ -14,7 +14,7 @@ struct DeskUtilsApp: App {
 
     var body: some Scene {
         WindowGroup(Text(verbatim: windowTitle)) {
-            ContentView()
+            ContentView(baseWindowTitle: windowTitle)
                 .font(.defaultFont)
                 .tint(.appBlue)
                 .frame(minWidth: 1200, minHeight: 600)

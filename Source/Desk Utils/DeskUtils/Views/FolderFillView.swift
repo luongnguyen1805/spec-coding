@@ -13,6 +13,7 @@ struct FolderFillView: View {
     @State private var sourceEdit: SourceEdit?
     @State private var sourceDraft = ""
     @State private var syncConfirmation: FolderFill?
+    @State private var entryToRemove: FolderFill?
 
     private struct SourceEdit: Identifiable {
         let id: FolderFill.ID
@@ -30,11 +31,9 @@ struct FolderFillView: View {
     var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationTitle("Folder Fill")
                 .navigationSplitViewColumnWidth(min: 300, ideal: 300, max: 500)
         } detail: {
             detail
-                .navigationTitle("")
                 .navigationSplitViewColumnWidth(min: 400, ideal: 560)
         }
         .font(.defaultFont)
@@ -51,6 +50,21 @@ struct FolderFillView: View {
             Button("Cancel", role: .cancel) {}
         } message: { entry in
             Text("Confirm that you’ve synced changes in \(entry.folder.lastPathComponent).")
+        }
+        .alert("Remove Folder?", isPresented: Binding(
+            get: { entryToRemove != nil },
+            set: { if !$0 { entryToRemove = nil } }
+        ), presenting: entryToRemove) { entry in
+            Button("Remove", role: .destructive) {
+                Task {
+                    if await viewModel.remove(id: entry.id), selectedID == entry.id {
+                        selectedID = nil
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { entry in
+            Text("Remove \(entry.folder.path) from Folder Fill? The folder will stay on disk.")
         }
     }
 
@@ -70,18 +84,31 @@ struct FolderFillView: View {
             List {
                 Section("Folders") {
                     ForEach(viewModel.fills) { entry in
-                        Button {
-                            if selectedID != entry.id {
-                                viewModel.clearFeedback()
+                        HStack {
+                            Button {
+                                if selectedID != entry.id {
+                                    viewModel.clearFeedback()
+                                }
+                                selectedID = entry.id
+                            } label: {
+                                Label(entry.folder.lastPathComponent, systemImage: "folder")
+                                    .lineLimit(1)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
                             }
-                            selectedID = entry.id
-                        } label: {
-                            Label(entry.folder.lastPathComponent, systemImage: "folder")
-                                .lineLimit(1)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .contentShape(Rectangle())
+                            .buttonStyle(.appTransparent)
+                            .help(entry.folder.path)
+
+                            Button {
+                                entryToRemove = entry
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                            }
+                            .buttonStyle(.appIcon)
+                            .help("Remove Folder")
+                            .accessibilityLabel(Text("Remove Folder at \(entry.folder.path)"))
                         }
-                        .buttonStyle(.appTransparent)
                         .listRowBackground(selectedID == entry.id ? Color.gray.opacity(0.15) : Color.clear)
                         .disabled(viewModel.isBusy)
                     }

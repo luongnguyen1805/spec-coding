@@ -121,13 +121,14 @@ actor FolderFillManager {
             archiveSource: try sourceURL(archiveSource)
         )
         var fills = try load()
-        let identifier = try folder.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
-        for existing in fills {
-            let existingIdentifier = try? existing.folder
-                .resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
-            if existing.folder.path == folder.path ||
-                (identifier != nil && existingIdentifier?.isEqual(identifier) == true) {
-                throw FillError.duplicateDestination
+        guard !fills.contains(where: { $0.id == fill.id }) else { throw FillError.duplicateDestination }
+        if let identifier = try folder.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier {
+            for existing in fills {
+                let existingIdentifier = try? existing.folder
+                    .resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
+                if existingIdentifier?.isEqual(identifier) == true {
+                    throw FillError.duplicateDestination
+                }
             }
         }
         fills.append(fill)
@@ -146,6 +147,15 @@ actor FolderFillManager {
             archiveSource: source == .archive ? url : current.archiveSource
         )
         try save(fills)
+        return fills
+    }
+
+    func remove(id: FolderFill.ID) throws -> [FolderFill] {
+        var fills = try load()
+        guard let index = fills.firstIndex(where: { $0.id == id }) else { throw FillError.missingRecord }
+        fills.remove(at: index)
+        try save(fills)
+        watches.removeValue(forKey: id)
         return fills
     }
 

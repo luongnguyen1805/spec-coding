@@ -9,6 +9,8 @@ Update a saved destination folder from a versioned archive.
 ## GUI
 
 - Use a resizable sidebar with Back to Dashboard at the top, saved folders, and Add Folder at the bottom.
+- Each saved folder row shows the full path on hover and has a red trash button on the right.
+- The trash button asks for confirmation and shows the destination path. Confirming removes the saved entry. If it was selected, clear selection.
 - The Add form takes a destination folder, a version source, and an archive source.
 - Clicking a folder selects it and opens its detail card. Show its name, path, version source, and archive source in that order.
 - Each source row shows a selectable value and a pencil-icon Edit button. Save validates the source and updates that field in the selected record. Cancel discards the draft. If saving fails, show the error and keep the editor open.
@@ -23,6 +25,8 @@ Update a saved destination folder from a versioned archive.
 
 - Each destination record has a version source and an archive source. Both accept local files or public, directly downloadable Google Drive or Dropbox links.
 - Store destination records in an array in Application Support → DeskUtils → `fills.json`. Saving a source immediately updates only that field in the existing record.
+- Identify each destination by its normalized absolute folder path. Accept distinct folders with the same name. Reject duplicate paths and aliases of a saved destination.
+- Removing an entry updates the saved list and stops monitoring that destination. Keep the destination and its contents on disk.
 - Selecting a folder or saving a source does not fetch files or update the destination.
 - Fill fetches the source version and compares it with the destination's `VERSION`. If the source version is newer, fetch and extract the archive, replace the destination contents, and update `VERSION`.
 

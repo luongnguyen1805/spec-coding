@@ -10,11 +10,9 @@ struct FolderManagerView: View {
                 .navigationSplitViewColumnWidth(min: 300, ideal: 300, max: 500)
         } content: {
             SecondPanelView(viewModel: viewModel)
-                .navigationTitle("")
                 .navigationSplitViewColumnWidth(min: 350, ideal: 350, max: 500)
         } detail: {
             DetailPanelView(viewModel: viewModel)
-                .navigationTitle("")
                 .navigationSplitViewColumnWidth(min: 400, ideal: 400)
         }
         .onAppear { viewModel.handleAppear() }

@@ -20,6 +20,7 @@
 - Use a pencil icon for Edit buttons, with a label that identifies what they edit for assistive technology.
 - Primary actions use the app accent blue background, a 5-point corner radius, and white text and action icons.
 - Secondary actions, navigation, row selection, and icon controls use a transparent background with app accent blue text and action icons.
+- A utility may specify a red icon for a destructive action.
 - App-provided artwork can retain its own colors.
 - Pressed and disabled states reduce emphasis. Native macOS alerts, menus, window chrome, and file panels retain their system appearance.
 
@@ -44,8 +45,10 @@
   - Main window
     - Min and default size: 1200 × 600
     - Title bar, unified toolbar with title
-    - Window title: "{App Name} ({version})", using the bundle display name and short version
-    - If the bundle has no short version, show the app name alone
+    - Dashboard window title: "{App Name} ({version})", using the bundle display name and short version
+    - Utility window title: "{App Name} ({version}) | {Utility Name}"
+    - Use the current window title in the Dock window menu
+    - If the bundle has no short version, omit the version and parentheses
     - No "New Window" command
 - Root routing
   - Dashboard by default

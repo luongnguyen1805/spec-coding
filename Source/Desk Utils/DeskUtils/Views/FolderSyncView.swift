@@ -8,7 +8,15 @@ struct FolderSyncView: View {
     @State private var newProfileName = ""
     @State private var showingRenameProfile = false
     @State private var renamedProfileName = ""
+    @State private var profileToDelete: String?
     let onBack: () -> Void
+
+    private var isConfirmingDeletion: Binding<Bool> {
+        Binding(
+            get: { profileToDelete != nil },
+            set: { if !$0 { profileToDelete = nil } }
+        )
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -17,10 +25,20 @@ struct FolderSyncView: View {
                     Label("Dashboard", systemImage: "chevron.left")
                 }
                 .buttonStyle(.appTransparent)
-                Text("Folder Sync")
-                    .font(.defaultFontBold)
                 Spacer()
                 if let profile = viewModel.selectedProfile {
+                    Button {
+                        profileToDelete = profile
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(.red)
+                    }
+                    .buttonStyle(.appIcon)
+                    .disabled(viewModel.isBusy)
+                    .help("Delete sync profile")
+                    .accessibilityLabel("Delete sync profile")
+                    .accessibilityIdentifier("folderSync.deleteProfile")
+
                     Button {
                         renamedProfileName = profile
                         showingRenameProfile = true
@@ -210,6 +228,14 @@ struct FolderSyncView: View {
             Button("Cancel", role: .cancel) { renamedProfileName = "" }
         } message: {
             Text("Enter a new name for the selected profile.")
+        }
+        .alert("Delete Sync Profile?", isPresented: isConfirmingDeletion, presenting: profileToDelete) { name in
+            Button("Delete", role: .destructive) {
+                Task { await viewModel.deleteSelectedProfile(named: name) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { name in
+            Text("Move the sync profile “\(name)” to Trash?")
         }
         .alert("Sync Profile Error", isPresented: Binding(
             get: { viewModel.profileError != nil },

@@ -63,7 +63,7 @@ private struct BigFolderRowView: View {
                 .lineLimit(1)
                 .font(.defaultFont)
             Spacer()
-            Text(ViewUtils.formattedFolderSummary(fileCount: folder.fileCount, sizeBytes: folder.sizeBytes))
+            Text(ViewUtils.formattedSize(folder.sizeBytes))
                 .font(.defaultFont.monospacedDigit())
                 .foregroundStyle(.secondary)
             Button {

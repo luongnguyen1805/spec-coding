@@ -17,7 +17,7 @@ class ManageFoldersViewModel: ObservableObject {
     @Published private(set) var subFolders: [FolderItem] = []
 
     var selectedTopFolder: FolderItem? {
-        topFolders.first { $0.path == selectedRootPath }
+        topFolders.first { $0.id == selectedRootPath }
     }
 
     private var snapshots: [String: FolderItem] = [:]
@@ -34,14 +34,27 @@ class ManageFoldersViewModel: ObservableObject {
     func addRoot(_ url: URL) {
         let folder = url.resolvingSymlinksInPath().standardizedFileURL
         let path = folder.path
-        if !topFolders.contains(where: { $0.path == path }) {
+        if !topFolders.contains(where: { $0.id == path }) {
             topFolders.append(FolderItem(name: folder.lastPathComponent, path: path))
-            UserDefaults.standard.set(topFolders.dropFirst().map(\.path), forKey: Self.customRootsKey)
+            saveCustomRoots()
         }
         selectRoot(path)
     }
 
+    func removeRoot(_ path: String) {
+        guard path != Self.macRoot.id,
+              let index = topFolders.firstIndex(where: { $0.id == path }) else { return }
+
+        topFolders.remove(at: index)
+        snapshots.removeValue(forKey: path)
+        saveCustomRoots()
+        if selectedRootPath == path {
+            selectRoot(Self.macRoot.id)
+        }
+    }
+
     func selectRoot(_ path: String) {
+        guard topFolders.contains(where: { $0.id == path }) else { return }
         guard path != selectedRootPath || !isScanning else { return }
         if selectedRootPath != path {
             selectedRootPath = path
@@ -88,10 +101,14 @@ class ManageFoldersViewModel: ObservableObject {
         }
     }
 
+    private func saveCustomRoots() {
+        UserDefaults.standard.set(topFolders.dropFirst().map(\.path), forKey: Self.customRootsKey)
+    }
+
     private func apply(_ snapshot: FolderItem, request: Int, isComplete: Bool) {
-        guard request == scanRequest, isScanning,
-              let index = topFolders.firstIndex(where: { $0.path == snapshot.path }) else { return }
-        snapshots[snapshot.path] = snapshot
+        guard request == scanRequest, isScanning, snapshot.id == selectedRootPath,
+              let index = topFolders.firstIndex(where: { $0.id == snapshot.id }) else { return }
+        snapshots[snapshot.id] = snapshot
         topFolders[index] = snapshot.cloned(maxDepth: 0)
         refreshBigFolders()
         if isComplete {

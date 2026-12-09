@@ -6,13 +6,14 @@
 
 - Title: "Folder Manager"
 - First Panel View: Root
-    - First row: Mac, with a drive icon, representing the active startup drive and selected by default on launch
-    - Custom root rows: folder icon, name, summary
+    - First row: Mac, with a drive icon and size, representing the active startup drive and selected by default on launch
+    - Custom root rows: folder icon, name, size, a trailing transparent button with a red trash icon, and full path on hover
+    - Root row identity is the absolute normalized folder path and stays stable during live size updates
     - Bottom + button uses the transparent style and opens a folder-only picker
     - Selecting a root reuses its completed results or starts or resumes its scan when needed
 - Second Panel View: Big Folders
     - Header: root name, folder count
-    - Folder Row View
+    - Folder row: folder icon, name, size, and Reveal in Finder button
     - Selecting a big folder displays the details already available in the root snapshot
     - Empty: "Select a Root", "No Folders"
 - Detail View
@@ -27,8 +28,7 @@
             - Expansion state kept by path, separate from scan data
 - Live update while scanning
 
-- Folder Row View
-	[folder-icon] Name  --- Files | Size [reveal-button]
+- Detail tree folder row: folder icon, name, file count, size, and Reveal in Finder button
 
 ### Flow
 
@@ -39,8 +39,13 @@
     - Else show its persisted snapshot
 - Add a custom root through a folder-only picker, select it, and start its scan
     - Store custom folders in addition order across launches
-    - Use absolute normalized paths as identities and reuse an existing root for duplicate paths
+    - Use the absolute normalized folder path as the root ID for selection, snapshots, and persistence
+    - Keep roots with the same folder name and distinct paths as separate entries
+    - Reuse the existing entry when its path is added again
 - Root selection → show its completed snapshot, resume an unfinished scan, or start its first scan
+- Remove a custom root after a confirmation that shows its full path
+    - Remove the entry from the saved list and keep the folder on disk and its scan checkpoint
+    - If the removed root was selected, select Mac and follow the usual root selection flow
 - Selecting a big folder shows its details from the current root snapshot
 - Refresh → rescan a completed root or resume an unfinished scan
 - Changing roots cancels the previous scan and preserves its resumable state

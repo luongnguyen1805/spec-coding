@@ -45,6 +45,7 @@ Ignores=
 
 - Profile storage: Application Support → DeskUtils → Sync Profiles → `{name}.txt`
     - Migrate profiles from the previous Desk Utils folder without overwriting existing profiles
+- Profile identity is its name
 - `lastProfile`: selected profile stored in app preferences; nil means no profile
 - On utility launch
     - `lastProfile` is nil → load left folder, right folder, and ignores from app preferences
@@ -55,6 +56,7 @@ Ignores=
     - Loading fields from a profile or preferences is not an edit
 
 - Profile selector in the top-right corner, with an adjacent add-icon button
+    - Red trash button immediately to the left of the rename button, shown only when a profile is selected
     - Pen-icon rename button on its left
         - Hidden when `lastProfile` is nil
     - Minimum width: 200 points
@@ -65,6 +67,7 @@ Ignores=
     - Selected profile → show its name only, without `.txt`
 - Add button → alert requesting a profile name
     - OK → create `{name}.txt` with the current left folder, right folder, and ignores
+        - If the name already exists, show an error alert and keep the current profile and selection
         - Select the saved profile and persist it as `lastProfile` after successful creation
     - Cancel → save nothing
 - Rename button → alert to edit the selected profile name
@@ -73,6 +76,9 @@ Ignores=
         - Persist the new name as `lastProfile` after successful rename
         - Profile selector shows the new name
     - Cancel → rename nothing
+- Trash button → confirm deletion by profile name
+    - Delete → move the profile file and any same-name legacy copy to Trash and select "None", restoring the fields from app preferences
+    - Cancel → keep the profile and selection
 - Selecting a profile
     - Set `lastProfile` to the selected profile in app preferences
     - Populate the folder and filter fields from the profile
@@ -102,7 +108,7 @@ Ignores=
 - Layout
 
 ```
-                                  <rename> (profile-selector) <add>
+                         <delete> <rename> (profile-selector) <add>
  (filter-field)
  (left-text-field)_____ <button-refresh> _____(right-text-field)
  (tree-of-files-folders)        |        (tree-of-files-folders)

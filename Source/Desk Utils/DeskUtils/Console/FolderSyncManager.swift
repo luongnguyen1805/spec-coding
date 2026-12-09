@@ -21,6 +21,10 @@ actor FolderSyncManager {
         try FolderSyncProfileTracker().rename(named: name, to: newName)
     }
 
+    func deleteProfile(named name: String) throws {
+        try FolderSyncProfileTracker().delete(named: name)
+    }
+
     // Synchronous actor methods serialize blocking work away from the main actor.
     func compare(roots: FolderSyncRoots, ignoredPathPatterns: [String]) -> FolderSyncComparison {
         FolderSyncTracker(ignoredPathPatterns: ignoredPathPatterns).compare(roots: roots)

@@ -13,7 +13,7 @@ extension SoftwareManagerView {
                     onRefresh: { viewModel.startScan() },
                     refreshHelp: "Re-scan installed applications"
                 )
-                Divider()
+                Divider().padding(.vertical, 8)
                 List {
                     Section("Categories") {
                         ForEach(SoftwareSource.allCases, id: \.self) { source in
@@ -44,7 +44,6 @@ extension SoftwareManagerView {
                 .listStyle(.sidebar)
                 .accessibilityIdentifier("software.categories")
             }
-            .navigationTitle("Application Manager")
         }
     }
 }

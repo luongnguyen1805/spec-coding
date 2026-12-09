@@ -3,7 +3,7 @@
 - DeskUtils: macOS desktop utilities app
 - User-facing app name: "Desktop Utilities"
     - Bundle display name: "Desktop Utilities" (Dock, Finder, and window title)
-    - Bundle name: short name "Desktop Utils" (menu bar), within the 15-character limit
+    - Bundle name: "Desktop Utilities" (menu bar)
     - Internal identifiers, storage folders, and build scripts keep "DeskUtils"
 - Swift, SwiftUI, Swift Concurrency
 

@@ -4,13 +4,18 @@ import Darwin
 struct FolderSyncProfileTracker {
     private let fileManager = FileManager()
 
-    private func directory() throws -> URL {
+    private func profileDirectories() throws -> (current: URL, legacy: URL) {
         let support = try fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                          appropriateFor: nil, create: false)
         let destination = support.appendingPathComponent("DeskUtils", isDirectory: true)
             .appendingPathComponent("Sync Profiles", isDirectory: true)
         let previous = support.appendingPathComponent("Desk Utils", isDirectory: true)
             .appendingPathComponent("Sync Profiles", isDirectory: true)
+        return (destination, previous)
+    }
+
+    private func directory() throws -> URL {
+        let (destination, previous) = try profileDirectories()
         if fileManager.fileExists(atPath: previous.path) {
             try fileManager.createDirectory(at: destination, withIntermediateDirectories: true)
             let entries = try fileManager.contentsOfDirectory(at: previous,
@@ -77,7 +82,28 @@ struct FolderSyncProfileTracker {
     }
 
     func create(named name: String, profile: FolderSyncProfile) throws {
-        try write(profile, named: name, options: [.withoutOverwriting])
+        do {
+            try write(profile, named: name, options: [.withoutOverwriting])
+        } catch let error as NSError where error.domain == NSCocoaErrorDomain
+            && error.code == NSFileWriteFileExistsError {
+            throw failure("A profile named \(name) already exists.")
+        }
+    }
+
+    func delete(named name: String) throws {
+        let url = try file(named: name)
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey]
+        let values = try url.resourceValues(forKeys: keys)
+        guard values.isRegularFile == true, values.isSymbolicLink != true else {
+            throw failure("The profile must be a regular text file.")
+        }
+        // A legacy copy with this name would otherwise be imported again.
+        let legacy = try profileDirectories().legacy.appendingPathComponent(url.lastPathComponent)
+        if let values = try? legacy.resourceValues(forKeys: keys),
+           values.isRegularFile == true, values.isSymbolicLink != true {
+            try fileManager.trashItem(at: legacy, resultingItemURL: nil)
+        }
+        try fileManager.trashItem(at: url, resultingItemURL: nil)
     }
 
     func save(named name: String, profile: FolderSyncProfile) throws {
