@@ -13,10 +13,10 @@ struct ContentView: View {
     @StateObject private var folderFillViewModel = FolderFillViewModel()
 
     private var windowTitle: String {
-        if showSoftwareManager { return "\(baseWindowTitle) | Application Manager" }
-        if showFolderManager { return "\(baseWindowTitle) | Folder Manager" }
-        if showFolderSync { return "\(baseWindowTitle) | Folder Sync" }
-        if showFolderFill { return "\(baseWindowTitle) | Folder Fill" }
+        if showSoftwareManager { return "Application Manager" }
+        if showFolderManager { return "Folder Manager" }
+        if showFolderSync { return "Folder Sync" }
+        if showFolderFill { return "Folder Fill" }
         return baseWindowTitle
     }
 

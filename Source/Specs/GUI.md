@@ -46,7 +46,7 @@
     - Min and default size: 1200 × 600
     - Title bar, unified toolbar with title
     - Dashboard window title: "{App Name} ({version})", using the bundle display name and short version
-    - Utility window title: "{App Name} ({version}) | {Utility Name}"
+    - Utility window title: "{Utility Name}"
     - Use the current window title in the Dock window menu
     - If the bundle has no short version, omit the version and parentheses
     - No "New Window" command
